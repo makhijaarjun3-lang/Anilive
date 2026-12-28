@@ -1847,7 +1847,8 @@ function openModal(item, opts = {}) {
 }
 
 function closeModal(fromPopState = false) {
-  if (modal.hidden) return;
+  if (modal.hidden || M.closing) return;
+  M.closing = true;
   M.token++;
   killPlayer();
   const barAudioClose = $('#m-bar-audio');
@@ -1862,12 +1863,14 @@ function closeModal(fromPopState = false) {
   M.historyActive = false;
   const fallbackTab = TABS.includes(state.tab) ? state.tab : 'home';
   if (!fromPopState) {
-    if (parseWatchHash(location.hash)) {
+    if (parseWatchHash(location.hash) || (history.state && history.state.aniliveModal)) {
       try { history.replaceState({ aniliveTab: fallbackTab }, '', `#${fallbackTab}`); } catch {}
-    } else if (hadHistory && history.state && history.state.aniliveModal) {
-      try { history.back(); } catch {}
+      lastRoutedKey = `${fallbackTab}|0`;
+    } else if (hadHistory) {
+      try { history.replaceState({ aniliveTab: fallbackTab }, '', `#${fallbackTab}`); } catch {}
     }
   }
+  setTimeout(() => { M.closing = false; }, 120);
   if (!state.searching && fallbackTab !== 'continue' && fallbackTab !== 'mylist') {
     $('#grid-view').hidden = true;
     $('#rows').hidden = false;
@@ -1883,7 +1886,7 @@ function closeModal(fromPopState = false) {
   if (M.lastFocus && document.contains(M.lastFocus)) M.lastFocus.focus({ preventScroll: true });
   syncPageTitle();
 }
-modal.addEventListener('click', (e) => { if (e.target.closest('[data-close]') || e.target.closest('#m-close')) closeModal(); });
+modal.addEventListener('click', (e) => { if (e.target.closest('[data-close]') || e.target.closest('#m-close') || e.target.closest('#modal-done')) { e.preventDefault(); e.stopPropagation(); closeModal(); } });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && !modal.hidden) { closeModal(); return; }
   if (e.key === 'Tab' && !modal.hidden) {            // focus trap

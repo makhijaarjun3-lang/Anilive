@@ -248,7 +248,7 @@ body.no-hero .rows { margin-top: calc(var(--nav-h) + 20px); }
 .modal-scrim { position: fixed; inset: 0; background: rgba(0,0,0,.78); animation: fade .25s both; }
 .modal-panel {
   position: relative; isolation: isolate; width: min(980px, calc(100% - 24px)); margin: 3vh auto 6vh; background: var(--surface);
-  border-radius: 10px; overflow: hidden; box-shadow: 0 20px 70px rgba(0,0,0,.85); animation: pop .3s cubic-bezier(.2,.8,.2,1) both; outline: none;
+  border-radius: 10px; overflow-x: clip; box-shadow: 0 20px 70px rgba(0,0,0,.85); animation: pop .3s cubic-bezier(.2,.8,.2,1) both; outline: none;
 }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes pop { from { opacity: 0; transform: translateY(24px) scale(.97); } to { opacity: 1; transform: none; } }
@@ -382,7 +382,7 @@ body.no-hero .rows { margin-top: calc(var(--nav-h) + 20px); }
   .hero-desc { -webkit-line-clamp: 2; }
   .card-title { font-size: .78rem; }
   .player-bar { padding-right: 58px; }
-  .modal-panel { width: 100%; margin: 0; border-radius: 0; min-height: 100vh; background: var(--surface); }
+  .modal-panel { width: 100%; margin: 0; border-radius: 0; min-height: auto; background: #181818; }
   .stage-info { bottom: 6%; }
   .stage-actions .btn { padding: 8px 14px; font-size: .9rem; }
 }
@@ -459,7 +459,7 @@ body.no-hero .rows { margin-top: calc(var(--nav-h) + 20px); }
 }
 .modal-panel {
   border: 1px solid rgba(255,255,255,.09);
-  background: linear-gradient(180deg, #1d1d1d 0%, #141414 100%);
+  background: #181818;
 }
 .player-bar {
   background: rgba(26, 26, 26, .96);
@@ -503,7 +503,7 @@ body.no-hero .rows { margin-top: calc(var(--nav-h) + 20px); }
 .card-body .card-meta { font-size: .72rem; }
 .card.skeleton { aspect-ratio: 2 / 3.35; }
 .stage { height: clamp(175px, 26vh, 320px); min-height: 170px; max-height: 320px; }
-.stage.playing { height: clamp(190px, 30vh, 360px); min-height: 185px; max-height: 360px; }
+.stage.playing { height: clamp(200px, 32vw, 420px); min-height: 195px; max-height: 440px; }
 .modal-panel { width: min(1140px, 98vw); }
 
 /* Long title fitting polish */
