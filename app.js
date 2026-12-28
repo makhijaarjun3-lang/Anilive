@@ -2622,8 +2622,7 @@ function killPlayer() {
   if (anivexaPanel) anivexaPanel.hidden = true;
   if (kozypyPanel) kozypyPanel.hidden = true;
   const box = $('#m-player');
-  box.innerHTML = '';
-  box.hidden = true;
+  if (box) { box.innerHTML = ''; box.hidden = true; box.style.display = 'none'; }
 }
 
 function renderServerPills(list) {
@@ -2644,6 +2643,11 @@ $('#m-sandbox').addEventListener('change', (e) => {
 
 function setHint(msg) {
   const h = $('#m-hint');
+  if (!h) return;
+  const anchor = $('#m-now') || $('#m-bar') || $('#m-stage');
+  if (anchor && anchor.parentNode && h.previousElementSibling !== anchor) {
+    anchor.insertAdjacentElement('afterend', h);
+  }
   h.hidden = !msg;
   h.textContent = msg || '';
 }
@@ -2669,7 +2673,7 @@ async function loadPlayer() {
 
   const box = $('#m-player');
   clearTimeout(M.loadTimer);
-  box.hidden = false;
+  if (box) { box.hidden = false; box.style.display = ''; }
   if (!srv) { box.innerHTML = '<div class="player-msg"><p>No server is available for this title.</p></div>'; return; }
   M.server = srv.id;
   if (srv.id === 'vidsync.pro' && !isVsAudio) {
