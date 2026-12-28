@@ -682,14 +682,8 @@ function syncWatchUrl(replace = true) {
   });
   if (location.hash === targetHash) return;
   try {
-    if (replace) {
-      history.replaceState({ aniliveModal: true, watchHash: targetHash }, '', targetHash);
-    } else {
-      history.pushState({ aniliveModal: true, watchHash: targetHash }, '', targetHash);
-    }
-  } catch {
-    location.hash = targetHash;
-  }
+    history.replaceState({ aniliveModal: true, watchHash: targetHash }, '', targetHash);
+  } catch {}
 }
 
 async function resolveWatchItem({ kind, id, slug }) {
@@ -1484,6 +1478,10 @@ window.addEventListener('popstate', () => {
   route({ clearSearchInput: true });
 });
 window.addEventListener('hashchange', () => {
+  if (!modal.hidden && M.item && parseWatchHash(location.hash)) {
+    syncPageTitle();
+    return;
+  }
   searchHistoryActive = false;
   lastRoutedKey = '';
   route({ clearSearchInput: true });
@@ -2278,21 +2276,24 @@ document.addEventListener('change', (e) => {
 });
 
 function selectEpisode(n) {
-  const max = Math.max(epCount(), (M.item && M.item.kind !== 'movie' && n > M.ep) ? n : 1);
+  if (!M.item) return;
+  const max = Math.max(epCount(), (M.item.kind !== 'movie' && n > M.ep) ? n : 1);
   M.ep = Math.max(1, Math.min(max, n));
   M.range = Math.floor((M.ep - 1) / 100);
+  M.playing = true;
+  $('#m-bar').hidden = false;
+  $('#m-stage').classList.add('playing');
   renderControls();
-  if (M.item) recordProgress(M.item, { season: M.season, ep: M.ep, audio: M.audio });
+  recordProgress(M.item, { season: M.season, ep: M.ep, audio: M.audio });
   syncWatchUrl(true);
-  if (M.playing) loadPlayer(); else startPlayback();
-  syncPageTitle();
+  loadPlayer();
   updateNow();
-  if (M.item && M.item.kind !== 'movie') renderControls();
+  syncPageTitle();
   const activeChip = $('#m-controls .ep-chip[aria-pressed="true"]');
   if (activeChip) activeChip.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
-$('#m-prev').addEventListener('click', () => selectEpisode(M.ep - 1));
-$('#m-next').addEventListener('click', () => selectEpisode(M.ep + 1));
+$('#m-prev').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); selectEpisode(Math.max(1, M.ep - 1)); });
+$('#m-next').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); selectEpisode(M.ep + 1); });
 
 function updateNow() {
   const it = M.item;
@@ -2644,7 +2645,7 @@ $('#m-sandbox').addEventListener('change', (e) => {
 function setHint(msg) {
   const h = $('#m-hint');
   if (!h) return;
-  const anchor = $('#m-now') || $('#m-bar') || $('#m-stage');
+  const anchor = $('#m-stage') || $('#m-bar') || $('#m-now');
   if (anchor && anchor.parentNode && h.previousElementSibling !== anchor) {
     anchor.insertAdjacentElement('afterend', h);
   }
