@@ -928,24 +928,25 @@ const tmdbList = (key, path, kind, extraParams = {}) => () => cached(`${key}:${C
   const res = await tmdb(path, { include_adult: incAdult, ...extraParams });
   const mapped = (res.results || []).filter((r) => r.poster_path).map((r) => normTmdb(r, kind));
   if (mode === 'adult') {
-    const adultOnly = mapped.filter((it) => !!it.adult);
+    const adultOnly = mapped.filter((it) => !!it.adult && it.kind === kind);
     if (adultOnly.length) return adultOnly;
     const pool = await fetchTmdbAdultPool();
-    return pool.length ? pool : mapped;
+    const kindPool = pool.filter((it) => it.kind === kind);
+    return kindPool.length ? kindPool : mapped.filter((it) => it.kind === kind);
   }
   if (mode === 'both') {
     const hasAdult = mapped.some((it) => !!it.adult);
-    if (!hasAdult) {
+    if (!hasAdult && kind === 'movie') {
       const pool = await fetchTmdbAdultPool();
       if (pool.length) {
         const seen = new Set(mapped.map((it) => it.key));
-        const extra = pool.filter((it) => !seen.has(it.key) && seen.add(it.key)).slice(0, 8);
+        const extra = pool.filter((it) => it.kind === kind && !seen.has(it.key) && seen.add(it.key)).slice(0, 8);
         return interleave(mapped, extra);
       }
     }
-    return mapped;
+    return mapped.filter((it) => it.kind === kind);
   }
-  return filterItemsByMode(mapped, 'normal', (it) => !!it.adult);
+  return filterItemsByMode(mapped, 'normal', (it) => !!it.adult).filter((it) => it.kind === kind);
 });
 
 const SRC = {
